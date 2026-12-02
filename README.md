@@ -15,7 +15,7 @@ financieros y balance, y alertas de vencimiento y bajo stock con reportes export
 | Vistas | Thymeleaf |
 | Seguridad | Spring Security (sesión, roles, CSRF, contraseñas BCrypt) |
 | Persistencia | Spring Data JPA, PostgreSQL |
-| Despliegue | Docker en Google Cloud Run, base de datos en Neon |
+| Despliegue | Docker en Render, base de datos en Neon; página pública en Cloudflare Pages |
 
 ## Estructura
 
@@ -32,6 +32,8 @@ src/main/java/com/leviplus/
 src/main/resources/
   templates/     vistas Thymeleaf        static/   css, js, imágenes
   db/esquema.sql script de las 16 tablas del modelo lógico
+sitio-publico/   página pública estática (Cloudflare)
+keepalive/       Worker de Cloudflare que evita que Render suspenda el backend
 ```
 
 ## Ejecutar en local
@@ -59,10 +61,14 @@ Para reiniciar la base local desde cero: `docker compose down -v` y luego `docke
 
 ## Despliegue
 
-La imagen se construye con el `Dockerfile` y se publica en Google Cloud Run. La conexión a Neon y las
-credenciales se entregan **solo como variables de entorno** (`DB_URL`, `DB_USER`, `DB_PASSWORD`,
-`LEVIPLUS_ADMIN_USER`, `LEVIPLUS_ADMIN_PASSWORD`). Las tablas se crean una vez ejecutando
-`src/main/resources/db/esquema.sql` en el editor SQL de Neon.
+- **Backend:** la imagen se construye con el `Dockerfile` y se publica en Render. La conexión a Neon y las
+  credenciales se entregan **solo como variables de entorno** (`DB_URL`, `DB_USER`, `DB_PASSWORD`,
+  `LEVIPLUS_ADMIN_USER`, `LEVIPLUS_ADMIN_PASSWORD`). Las tablas se crean una vez ejecutando
+  `src/main/resources/db/esquema.sql` en el editor SQL de Neon.
+- **Página pública:** `sitio-publico/` es HTML estático y se publica aparte en Cloudflare. Ver su
+  [README](sitio-publico/README.md).
+- **Keep-alive:** `keepalive/` es un Worker de Cloudflare que consulta `/actuator/health/liveness` cada 10 minutos en
+  horario de atención para que Render no suspenda el servicio. Se despliega con `npx wrangler deploy` desde esa carpeta.
 
 ## Colaboración
 

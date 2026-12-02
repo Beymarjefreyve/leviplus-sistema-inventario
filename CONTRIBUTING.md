@@ -3,7 +3,7 @@
 ## Credenciales y datos
 
 El repositorio es público. Las contraseñas, la cadena de conexión de Neon y las claves de sesión se definen en el
-archivo `.env` (ignorado por git) o en variables de entorno de Cloud Run. Los scripts y las pruebas usan datos
+archivo `.env` (ignorado por git) o en variables de entorno de Render. Los scripts y las pruebas usan datos
 ficticios. Si una clave llega a subirse, se cambia en Neon, porque borrar el archivo no la quita del historial.
 
 ## Flujo de trabajo
