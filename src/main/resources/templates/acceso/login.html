@@ -35,6 +35,7 @@
             </div>
             <div class="err" role="alert" th:if="${param.error}">Usuario o contraseña incorrectos, o cuenta desactivada.</div>
             <div class="msg ok" role="status" th:if="${param.salio}" style="margin:0">Cerraste sesión correctamente.</div>
+            <div class="msg ok" role="status" th:if="${param.usuarioCambiado}" style="margin:0">Nombre de usuario actualizado. Ingresa con el nuevo.</div>
             <label>Usuario
                 <input id="username" name="username" type="text" autocomplete="username" required autofocus></label>
             <label>Contraseña

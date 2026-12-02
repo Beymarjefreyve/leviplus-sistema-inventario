@@ -79,6 +79,10 @@ public class Usuario {
         this.rol = rol;
     }
 
+    public void cambiarNombreUsuario(String nuevoNombre) {
+        this.nombreUsuario = nuevoNombre;
+    }
+
     public void cambiarContrasenaHash(String nuevoHash) {
         this.contrasenaHash = nuevoHash;
     }
