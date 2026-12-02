@@ -1,0 +1,11 @@
+{
+  "name": "leviplus-keepalive",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Sin dirección pública: este Worker solo corre por cron.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Cada 10 minutos, en horas UTC 13:00-23:50 y 00:00-01:50.
+  // Colombia es UTC-5, así que eso es de 8:00 a. m. a 8:50 p. m. (la droguería cierra a las 9:00 p. m.).
+  "triggers": { "crons": ["*/10 0-1,13-23 * * *"] }
+}
