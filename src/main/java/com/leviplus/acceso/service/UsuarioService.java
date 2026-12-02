@@ -91,6 +91,52 @@ public class UsuarioService {
         usuarios.save(usuario);
     }
 
+    @Transactional(readOnly = true)
+    public Usuario obtenerPorNombreUsuario(String nombreUsuario) {
+        return usuarios.findByNombreUsuario(nombreUsuario)
+                .orElseThrow(() -> new ReglaDeNegocioException("El usuario no existe"));
+    }
+
+    /**
+     * Perfil propio: cambia el nombre completo (el del saludo) y el nombre de usuario (el del ingreso, único).
+     *
+     * @return true si cambió el nombre de usuario, caso en que debe volver a ingresar con el nuevo
+     */
+    @Transactional
+    public boolean actualizarPerfil(String nombreUsuarioActual, String nombreCompleto, String nuevoNombreUsuario) {
+        Usuario usuario = obtenerPorNombreUsuario(nombreUsuarioActual);
+        String nuevo = nuevoNombreUsuario.trim();
+        boolean cambioUsuario = !nuevo.equals(usuario.getNombreUsuario());
+        if (cambioUsuario && usuarios.existsByNombreUsuario(nuevo)) {
+            throw new ReglaDeNegocioException("Ya existe un usuario con ese nombre de usuario");
+        }
+        usuario.actualizar(nombreCompleto.trim(), usuario.getRol());
+        if (cambioUsuario) {
+            usuario.cambiarNombreUsuario(nuevo);
+        }
+        usuarios.save(usuario);
+        return cambioUsuario;
+    }
+
+    /** Perfil propio: exige la contraseña actual y que la nueva se confirme igual. */
+    @Transactional
+    public void cambiarContrasena(String nombreUsuario, String actual, String nueva, String confirmacion) {
+        Usuario usuario = usuarios.findByNombreUsuario(nombreUsuario)
+                .orElseThrow(() -> new ReglaDeNegocioException("El usuario no existe"));
+        if (!codificador.matches(actual, usuario.getContrasenaHash())) {
+            throw new ReglaDeNegocioException("La contraseña actual no es correcta");
+        }
+        if (!nueva.equals(confirmacion)) {
+            throw new ReglaDeNegocioException("La confirmación no coincide con la nueva contraseña");
+        }
+        validarContrasena(nueva, true);
+        if (codificador.matches(nueva, usuario.getContrasenaHash())) {
+            throw new ReglaDeNegocioException("La nueva contraseña debe ser distinta de la actual");
+        }
+        usuario.cambiarContrasenaHash(codificador.encode(nueva));
+        usuarios.save(usuario);
+    }
+
     private void exigirOtroAdministradorActivo(Usuario usuario) {
         if (usuario.estaActivo()
                 && usuarios.countByRolAndEstado(Rol.ADMINISTRADOR, EstadoRegistro.ACTIVO) <= 1) {

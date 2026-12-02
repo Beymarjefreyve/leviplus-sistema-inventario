@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: cabecera('Mi perfil')}"></head>
+<body>
+<div class="app">
+<aside th:replace="~{layout/base :: menu('perfil')}"></aside>
+<main class="main">
+    <div th:replace="~{layout/base :: volver(@{/}, 'Inicio')}"></div>
+    <header class="page-h">
+        <div>
+            <span class="eyebrow">Mi cuenta</span>
+            <h1>Mi perfil</h1>
+            <p>Usuario actual: <strong th:text="${#authentication.name}">usuario</strong></p>
+        </div>
+    </header>
+
+    <div class="msg ok" role="status" th:if="${ok}" th:text="${ok}"></div>
+
+    <section class="card form">
+        <h2>Mis datos</h2>
+        <form class="fld" th:action="@{/perfil/datos}" th:object="${perfilForm}" method="post">
+            <div class="err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <label>Nombre y apellido
+                <input id="nombreCompleto" th:field="*{nombreCompleto}" type="text" maxlength="100" autocomplete="name">
+                <span class="ayuda">Es el nombre con el que te saludamos en el inicio.</span>
+                <span class="campo-error" th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}"></span></label>
+            <label>Nombre de usuario
+                <input id="nombreUsuario" th:field="*{nombreUsuario}" type="text" maxlength="50" autocomplete="off">
+                <span class="ayuda">Es el que usas para ingresar. Si lo cambias, se cerrará tu sesión y deberás ingresar con el nuevo.</span>
+                <span class="campo-error" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}"></span></label>
+            <div class="form-actions">
+                <button class="btn" type="submit">Guardar datos</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card form">
+        <h2>Cambiar contraseña</h2>
+        <form class="fld" th:action="@{/perfil/contrasena}" th:object="${cambioContrasenaForm}" method="post">
+            <div class="err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <label>Contraseña actual
+                <input id="contrasenaActual" name="contrasenaActual" type="password" maxlength="72" autocomplete="current-password">
+                <span class="campo-error" th:if="${#fields.hasErrors('contrasenaActual')}" th:errors="*{contrasenaActual}"></span></label>
+            <label>Nueva contraseña
+                <input id="contrasenaNueva" name="contrasenaNueva" type="password" maxlength="72" autocomplete="new-password">
+                <span class="ayuda">Mínimo 8 caracteres.</span>
+                <span class="campo-error" th:if="${#fields.hasErrors('contrasenaNueva')}" th:errors="*{contrasenaNueva}"></span></label>
+            <label>Confirmar nueva contraseña
+                <input id="confirmacion" name="confirmacion" type="password" maxlength="72" autocomplete="new-password">
+                <span class="campo-error" th:if="${#fields.hasErrors('confirmacion')}" th:errors="*{confirmacion}"></span></label>
+            <div class="form-actions">
+                <button class="btn" type="submit">Guardar contraseña</button>
+            </div>
+        </form>
+    </section>
+</main>
+</div>
+</body>
+</html>
